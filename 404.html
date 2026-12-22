@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>本攤今日公休｜不然去賣雞排</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFC61A">
+<link rel="icon" type="image/svg+xml" href="/jipai/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/jipai/icon-192.png">
+<style>
+/* 找不到頁面時顯示的「公休」鐵門。樣式跟遊戲同一套：招牌黃、紅白遮雨棚、鐵門上的公告。全部用 CSS 畫。 */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#FFC61A;color:#1B1307;font:500 16px/1.6 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+.awning{flex:none;height:22px;background:repeating-linear-gradient(90deg,#D7261E 0 24px,#fff 24px 48px);border-bottom:3px solid #1B1307;position:relative}
+.awning::after{content:"";position:absolute;left:0;right:0;top:22px;height:11px;
+  background:radial-gradient(circle at 12px 0,#D7261E 11px,transparent 11.5px) 0 0/48px 11px repeat-x,radial-gradient(circle at 36px 0,#fff 11px,transparent 11.5px) 0 0/48px 11px repeat-x}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px 20px;max-width:480px;width:100%;margin:0 auto}
+.gate{width:100%;border:4px solid #1B1307;border-radius:14px;box-shadow:0 6px 0 #1B1307;padding:34px 22px 30px;
+  background:repeating-linear-gradient(180deg,#cfd5da 0 14px,#b9c0c6 14px 16px,#dde2e6 16px 30px,#aab2b9 30px 32px)}
+.note{background:#FFFDF6;border:3px solid #1B1307;padding:20px 18px 18px;transform:rotate(-1.5deg);box-shadow:4px 5px 0 rgba(27,19,7,.35);text-align:center;position:relative}
+.note::before{content:"";position:absolute;left:50%;top:-12px;width:84px;height:22px;margin-left:-42px;background:rgba(255,198,26,.85);border:1px solid rgba(27,19,7,.25);transform:rotate(2deg)}
+h1{margin:0 0 6px;font-size:34px;font-weight:900;color:#D7261E;letter-spacing:.12em}
+.note p{margin:6px 0 0;font-size:16px;font-weight:600}
+.note small{display:block;margin-top:12px;font-size:13px;color:#5a4a2a}
+a.btn{display:block;width:100%;text-align:center;text-decoration:none;background:#D7261E;color:#fff;font-weight:800;font-size:18px;padding:14px 16px;border:3px solid #1B1307;border-radius:12px;box-shadow:0 4px 0 #1B1307}
+a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1B1307}
+a.btn:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<main>
+  <div class="gate">
+    <div class="note">
+      <h1>今日公休</h1>
+      <p>你找的這一頁沒有開。</p>
+      <p>可能是老闆睡過頭，也可能是網址少打了一個字。</p>
+      <small>404：找不到這個頁面</small>
+    </div>
+  </div>
+  <a class="btn" href="/jipai/">回攤子看老闆在不在</a>
+</main>
+</body>
+</html>
