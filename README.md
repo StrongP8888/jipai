@@ -86,7 +86,7 @@
 - `dailyEpoch`：「今日夜市」第 1 期的日期（台灣時間）。
 - `analytics`：流量統計，**預設關閉**。要開的話把 `enabled` 改成 `true`，`provider` 填 `ga4`（`id` 填 `G-XXXXXXXXXX`）、`plausible`（`id` 填網域）或 `custom`（`endpoint` 填一個收 POST JSON 的網址）。關閉時不會載入任何外部程式。
 
-版本號在 `JP.VERSION`，會顯示在主畫面最下面。目前是 v1.0.0（2026-12-23）。
+版本號在 `JP.VERSION`，會顯示在主畫面最下面。目前是 v1.0.1（2026-12-23）。
 
 ## 存檔與隱私
 

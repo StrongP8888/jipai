@@ -222,7 +222,7 @@ ul,ol{padding-left:1.3em}
 .fry-top{display:flex;align-items:baseline;gap:10px}
 .fry-step{font-size:22px;font-weight:900;background:var(--ink);color:var(--sign);padding:0 10px;border-radius:8px}
 .fry-hint{font-size:15px;font-weight:800}
-.fry-cv{display:block;width:100%;border:3px solid var(--ink);border-radius:14px;background:var(--steel);touch-action:none}
+.fry-cv{display:block;width:100%;align-self:center;border:3px solid var(--ink);border-radius:14px;background:var(--steel);touch-action:none}
 .btn.fry-act{min-height:72px;font-size:26px;letter-spacing:.1em}
 .fry-order{display:flex;flex-direction:column;gap:8px}
 .ticket{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;position:relative}
@@ -381,7 +381,7 @@ ul,ol{padding-left:1.3em}
  * ============================================================ */
 var JP = {};
 
-JP.VERSION = '1.0.0';
+JP.VERSION = '1.0.1';
 JP.BUILD = '2026-12-23';
 
 /* ---- 站台設定 ---- */
@@ -2755,7 +2755,7 @@ JP.afterWeek = function (S, retire) {
     'yield|招牌寫堅持　實際上很好商量',
     'wrong|點餐做錯　老闆：太忙了，真的太忙了',
     'wrong|切不切、辣不辣　老闆今天猜錯了',
-    'slow|今日來客數創新低　老闆與蚊子大眼瞪小眼',
+    'slow|今日來客寥寥可數　老闆與蚊子大眼瞪小眼',
     'slow|生意清淡　老闆把價目表重寫了三次',
     'slow|整晚只賣 {n} 片　老闆開始跟油鍋聊天',
     'busy|單日賣出 {n} 片　老闆手臂宣布罷工',
@@ -2921,11 +2921,30 @@ JP.afterWeek = function (S, retire) {
     bar3: '媽媽補了一句：「你阿姨說，別的攤販平均一個月賺四萬多。你呢？」'
   };
 
+  /* 有前提的句子：講「上次」「第三次」「又」的，攤子才剛開的頭幾天不能出現（數字＝開業第幾天起才可以）；
+     講「新紀錄」的，要真的是新紀錄。 */
+  var NEED = [
+    ['第三次撲空', 3], ['第一次來還不錯，這次退步了', 3], ['份量比上次小', 3], ['比上次好一點', 3],
+    ['每週固定行程', 8], ['每天賣完就收', 3], ['記得我上次點什麼', 4], ['每天吵著要', 3],
+    ['連續兩天沒買到', 2], ['來了三次買到一次', 3], ['連續來五天', 6], ['老闆記得我不要梅粉', 3],
+    ['每次經過都跟自己說不要買', 3], ['回購第三次', 3], ['每次想吃雞排都會想到這家', 3],
+    ['老闆今日再度破例', 3], ['又撐過一天', 2], ['完售告示再度掛出', 3], ['老闆再度拒絕客人的要求', 3],
+    ['老闆又破例了', 3], ['今日照常飄香', 3],
+    ['寫下開業以來新紀錄', function (S, res) { return res.day >= 3 && !!S.c && S.c.bestDay === res.day; }]
+  ];
+  function needOf(text) {
+    for (var i = 0; i < NEED.length; i++) if (text.indexOf(NEED[i][0]) >= 0) return NEED[i][1];
+    return 0;
+  }
+  function lineOk(x, S, res) {
+    if (!x.need) return true;
+    return typeof x.need === 'function' ? !!x.need(S, res) : (res.day || 1) >= x.need;
+  }
   function parse(list, withStar) {
     return list.map(function (line) {
-      var p = line.split('|');
-      return withStar ? { s: +p[0], tag: p[1], t: p.slice(2).join('|'), id: JP.hash(line).toString(36) }
-        : { tag: p[0], t: p.slice(1).join('|'), id: JP.hash(line).toString(36) };
+      var p = line.split('|'), t = p.slice(withStar ? 2 : 1).join('|');
+      return withStar ? { s: +p[0], tag: p[1], t: t, id: JP.hash(line).toString(36), need: needOf(t) }
+        : { tag: p[0], t: t, id: JP.hash(line).toString(36), need: needOf(t) };
     });
   }
   JP.TEXT = { reviews: parse(REVIEWS, true), heads: parse(HEADS, false), names: NAMES, mom: MOM };
@@ -2991,7 +3010,8 @@ JP.afterWeek = function (S, retire) {
 
   /* 內建的今日頭條 */
   JP.localHeadline = function (S, res, seen) {
-    var r = JP.rng(S.seed, 'head', res.day), T = JP.TEXT.heads, tags = res.tags || [], i, pool;
+    var r = JP.rng(S.seed, 'head', res.day), tags = res.tags || [], i, pool;
+    var T = JP.TEXT.heads.filter(function (x) { return lineOk(x, S, res); });
     if (!res.open) {
       var why = res.restWhy || '休息';
       return res.forced
@@ -3013,7 +3033,8 @@ JP.afterWeek = function (S, retire) {
 
   /* 內建的評論：星等是引擎算好的，這裡只負責挑一句話 */
   JP.localReviews = function (S, res, seen, max) {
-    var r = JP.rng(S.seed, 'rtext', res.day), T = JP.TEXT.reviews, tags = res.tags || [];
+    var r = JP.rng(S.seed, 'rtext', res.day), tags = res.tags || [];
+    var T = JP.TEXT.reviews.filter(function (x) { return lineOk(x, S, res); });
     var list = JP.showReviews(res, max);
     var usedNames = {};
     return list.map(function (rv) {
@@ -3299,6 +3320,7 @@ JP.AI = (function () {
     var facts = [];
     facts.push('地點：' + L.name + '；老闆原本是' + job.name + '；開業第 ' + res.day + ' 天（' + JP.DOW[res.dow] + '）；天氣：' + (WX[res.wx] || '晴'));
     facts.push('本店堅持：' + JP.stanceText(S) + '（寫在招牌上的原則）');
+    if (res.day <= 2) facts.push('這攤才剛開張，客人幾乎都是第一次來，不要寫成常客、回頭客或「比上次」');
     facts.push('一片賣 ' + d.price + ' 元（這一帶行情約 ' + L.going + ' 元）；今日主打：' + F.name);
     facts.push('想買的有 ' + res.demand + ' 人，賣出 ' + res.sold + ' 片；因為賣完而沒買到 ' + res.lostS + ' 人；排太久走掉 ' + res.lostQ + ' 人；報廢 ' + res.waste + ' 片');
     facts.push('炸的狀況：裹粉' + (f.thick ? '太厚' : lvl(f.coat, '剛好', '普通', '太薄')) + '、油溫' + lvl(f.temp, '剛好', '普通', '沒抓好') +
@@ -3672,8 +3694,21 @@ JP.Fry = (function () {
     host.appendChild(root);
 
     var c = cv.getContext('2d'), scale = 1;
+    var fitW = 0, lastRootW = -1;
     function resize() {
-      var w = Math.min(root.clientWidth || 340, 480), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var rw = root.clientWidth || 340, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      if (rw !== lastRootW) {
+        // 只有寬度變了才重算：手機瀏覽器的工具列收放只會改高度，不要讓鍋子在玩家手指底下跳
+        lastRootW = rw; fitW = Math.min(rw, 480);
+        var sc = document.getElementById('scr');
+        if (sc && sc.clientHeight && cv.getBoundingClientRect) {
+          // 矮螢幕（小手機、LINE 內建瀏覽器）：鍋子縮一點，讓下面那顆大按鈕留在畫面裡，不用捲
+          var used = cv.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+          var fit = Math.floor((sc.clientHeight - used - 72 - 10 - 20) * LW / LH);
+          if (fit < fitW) fitW = Math.max(220, fit);
+        }
+      }
+      var w = fitW;
       cv.style.width = w + 'px'; cv.style.height = Math.round(w * LH / LW) + 'px';
       cv.width = Math.round(w * dpr); cv.height = Math.round(w * LH / LW * dpr);
       scale = cv.width / LW;
@@ -3780,6 +3815,16 @@ JP.Fry = (function () {
       });
       var bar = el('div', 'tbar'); bar.appendChild(el('i', '')); orderEl.appendChild(bar);
       if (!orderLimit) bar.hidden = true;
+      reveal();
+    }
+    /* 矮螢幕（小手機、LINE 內建瀏覽器、筆電視窗）：客製的選項不能躲在畫面下面，
+       把整塊捲進來；客人那張單的上緣不捲出去。只動遊戲自己的捲動區，不碰外層頁面。 */
+    function reveal(keep) {
+      var sc = document.getElementById('scr');
+      if (!sc || !sc.getBoundingClientRect) return;
+      var a = sc.getBoundingClientRect(), o = (keep || orderEl).getBoundingClientRect(), r = root.getBoundingClientRect();
+      var over = r.bottom - a.bottom + 12, room = o.top - a.top - 8;
+      if (over > 0 && room > 0) sc.scrollTop += Math.min(over, room);
     }
     function finalize() {
       if (done) return;
@@ -3796,7 +3841,11 @@ JP.Fry = (function () {
       sum.appendChild(el('b', '', res.perfect ? '金黃酥脆，今天手感滿分！' : '起鍋！'));
       sum.appendChild(el('span', '', msg));
       orderEl.appendChild(sum);
-      act.hidden = false; act.textContent = '開門營業'; act.focus();
+      var tb = orderEl.querySelector('.tbar'); if (tb) tb.hidden = true;   // 選完了，倒數條不用再佔位置
+      root.appendChild(act);                       // 接在最下面：上面的選項不會被擠著跳
+      act.hidden = false; act.textContent = '開門營業';
+      try { act.focus({ preventScroll: true }); } catch (e) { act.focus(); }
+      reveal(orderEl.querySelector('.ticket-rule'));   // 選完了：結果和按鈕優先，客人那張單可以先捲上去
       setTimeout(function () { finish(); }, 2400);
     }
     var finished = false;
